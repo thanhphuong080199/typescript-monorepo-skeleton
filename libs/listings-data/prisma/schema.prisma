@@ -1,0 +1,49 @@
+// Listings service database schema (owns the `listings` database).
+// DB-per-service: this schema is independent from the applications service.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  runtime      = "nodejs"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Company {
+  id        String       @id @default(cuid())
+  name      String
+  slug      String       @unique
+  website   String?
+  about     String?
+  createdAt DateTime     @default(now())
+  listings  JobListing[]
+}
+
+model JobListing {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  title       String
+  description String
+  location    String
+  employment  Employment @default(FULL_TIME)
+  category    String
+  salaryMin   Int?
+  salaryMax   Int?
+  remote      Boolean    @default(false)
+  published   Boolean    @default(true)
+  company     Company    @relation(fields: [companyId], references: [id])
+  companyId   String
+  postedAt    DateTime   @default(now())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+enum Employment {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+}

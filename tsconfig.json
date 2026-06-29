@@ -1,0 +1,31 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./libs/contracts"
+    },
+    {
+      "path": "./apps/gateway"
+    },
+    {
+      "path": "./libs/listings-data"
+    },
+    {
+      "path": "./libs/applications-data"
+    },
+    {
+      "path": "./apps/listings-service"
+    },
+    {
+      "path": "./apps/applications-service"
+    },
+    {
+      "path": "./apps/notifications-service"
+    },
+    {
+      "path": "./apps/web"
+    }
+  ]
+}
