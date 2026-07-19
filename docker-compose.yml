@@ -1,0 +1,62 @@
+# Local development infrastructure. App processes run on the host via Nx;
+# only the backing services live in containers. Values come from the root .env
+# (docker compose loads it automatically).
+name: typescript-monorepo-skeleton
+
+services:
+  nats:
+    image: nats:2-alpine
+    command: ['-m', '8222'] # enable the HTTP monitoring endpoint
+    ports:
+      - '4222:4222' # client connections
+      - '8222:8222' # monitoring UI (http://localhost:8222)
+
+  postgres-listings:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${LISTINGS_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${LISTINGS_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${LISTINGS_POSTGRES_DB}
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres-listings-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-applications:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${APPLICATIONS_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${APPLICATIONS_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${APPLICATIONS_POSTGRES_DB}
+    ports:
+      - '5434:5432'
+    volumes:
+      - postgres-applications-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - '5050:80'
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      - postgres-listings
+      - postgres-applications
+
+volumes:
+  postgres-listings-data:
+  postgres-applications-data:
+  pgadmin-data:

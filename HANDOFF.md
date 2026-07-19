@@ -58,7 +58,26 @@ migrations/seeds, and full end-to-end verification. (Check `docker --version` fi
    `.gitignore` (rewritten for Node/Nx/Prisma), `.npmrc`, `nx.json`
    (`sync.applyChanges: true`), `pnpm-workspace.yaml` (`allowBuilds`).
 
-## ⏳ Remaining (in order)
+## ✅ Update 2026-07-19 — skeleton COMPLETE & verified end-to-end
+
+All sections below are DONE. Verified on this machine (Docker 29.5.3 installed):
+- `nx run-many -t typecheck build` → all 8 projects pass. Required a webpack
+  externals fix in `apps/*/webpack.config.js` (pnpm keeps app deps out of root
+  `node_modules`, so Nx's default externals missed them and webpack bundled
+  `@nestjs/microservices` → failed on optional transports). All bare imports are
+  now external + `mergeExternals: true`.
+- `docker compose up -d` (NATS + 2× Postgres OK; **pgAdmin image pull kept
+  failing** on a large layer — flaky network; retry `docker compose up -d pgadmin` later).
+- `prisma migrate dev --name init` + seeds on both DBs (migrations committed under
+  `libs/*/prisma/migrations/`). NOTE: `migrate dev` prompts for a name — always pass `--name`.
+- Full flow: `GET /api/listings` (HTTP→NATS→Prisma→PG) ✓, `GET /api/listings/:slug` ✓,
+  `POST /api/applications` persists + emits `applicationSubmitted` → notifications-service
+  logs the email ✓, web SSR `/jobs`, `/jobs/[slug]` (JSON-LD + metadata), apply page,
+  sitemap.xml (8 urls), robots.txt ✓.
+- README rewritten. Remaining niceties: commit the work, optionally per-app
+  Dockerfiles, CI pipeline.
+
+## ⏳ Remaining (in order) — historical, all done
 
 ### 1. Microservices business logic
 - **listings-service** (`apps/listings-service/src/`):
